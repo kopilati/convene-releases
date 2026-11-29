@@ -7,6 +7,9 @@ that could not be kept, goes to stderr. The Neovim plugin (`../nvim`) is the fir
 Emacs client would read it with `make-process`, a `:filter` and `json-parse-string`. It can't use
 `jsonrpc.el`, which expects `Content-Length` framing.
 
+`--join` starts it as a new device of a person's instead of a person of its own, on a Mac with
+Touch ID (below, *Joining*).
+
 This is local, on one machine, and nothing of it goes on the wire. What a client shows is
 `rendering.md`'s to say, and an editor is held to it as every floor is.
 
@@ -26,6 +29,7 @@ names it.
 | `meet` | `link`, a card link | `display`, `fingerprint`, and `chat`, the chat started |
 | `admit` | `chat`, `link` | `display`, `fingerprint` |
 | `withdraw` | `chat`, `line` optionally (your last that stands where none is named) | `line`. Refused once anyone has it |
+| `remove` | `chat` | nothing: you leave the chat, and this device forgets it and does not take it up again (`chat-gone` follows) |
 | `fetch` | `chat` | nothing: the group is asked for what this device missed |
 | `rename` | `chat`, `local_name` (empty takes it away) | `local_name` |
 | `card` | | `card`: this person's card link |
@@ -36,16 +40,24 @@ names it.
 | `drop` | `what`: own, public, off or on; `value`: a route or an entry's `n` | `drops` |
 | `offer` | `on`: true or false | `on` |
 | `quit` | | no reply: the device keeps what it holds, says `stopped`, and exits |
+| `unlock` | `passphrase`, or `touch_id: true` | only while `locked`: nothing more |
+| `code` | | only while it waits to be admitted: `code` |
 
 ## Events
 
 Said unasked, as `{"event": "…", …}`:
 
-- **`ready`** `{protocol, version, name, leaf}`: the device is up. `protocol` is 1, and it is
+- **`ready`** `{protocol, version, name, leaf, grade}`: the device is up. `grade` is how it says
+  its person is at it: `none` for a person of its own, `biometric` for a device that joined. `protocol` is 1, and it is
   raised wherever a change would mislead an editor written for the one before.
-- **`locked`**: the home is sealed under a passphrase (D73). Until `{"op": "unlock",
-  "passphrase": "…"}` succeeds, every other request except `quit` is refused. The passphrase
-  comes from the editor's prompt over the pipe, never in a flag another process could read.
+- **`locked`** `{new, touch_id}`: the home is sealed under a passphrase (D73), or, with `new`, is
+  to be sealed under one (a device that joins). Until `{"op": "unlock", "passphrase": "…"}`
+  succeeds, every other request except `quit` is refused. With `touch_id`, `{"op": "unlock",
+  "touch_id": true}` asks Touch ID for the passphrase instead. The passphrase comes from the
+  editor's prompt over the pipe, never in a flag another process could read.
+- **`newcomer`** `{code, grade}`: a device that joins waits to be admitted, and this is its
+  admission code, said again whenever where it is reached moves. **`admitted`**: a device of
+  the person's admitted it; `ready` follows.
 - **`level`** `{level, named, chosen, because, claims}`: the level this device is at, the one
   chosen, why the first is below the second where it is, and what the level claims, at start
   and whenever any of that moves. Every floor shows the level (Aegis 9.6; D200).
@@ -66,7 +78,28 @@ Said unasked, as `{"event": "…", …}`:
   here: false}` (not here yet), or `{other}` (a kind this floor does not show).
 - **`offers`** `{count}` / **`sitting`** `{count}`: how many of your contacts offer a drop, and
   how many of their devices sit behind this one.
+- **`me`** `{name}`: the person's name, where it moved: a device that joined learns it with the
+  person's own record.
 - **`stopped`**: the last thing said before the process exits.
+
+## Joining
+
+One identity lives on many devices. `serve --join --home NEW` makes this a device of a person
+whose other device is, for instance, the Convene app on the same Mac:
+
+1. The home is new, so it is sealed first: `locked` with `new`, answered by `unlock` with a
+   passphrase. A device of a person's holds their secrets, and is sealed as the Mac app's are.
+2. Its presence key is made in the Mac's Secure Enclave (aegis-host's `EnclavePresence`, which
+   the app uses too), so the device is of grade `biometric`, and the passphrase is sealed to
+   it beside the home (`touch-id`): from the next start, `locked` says `touch_id`, and Touch ID
+   opens the home.
+3. `newcomer` says the admission code. The person pastes it at their other device (in the app:
+   their card, Add a device). `admitted`, then `ready`, then the person's chats as they arrive.
+
+It is refused off a Mac, on a Mac without Touch ID and a finger enrolled, and on a home that is
+a person's already. A local name stays with the device it was given on: the app's and the
+editor's are their own. `CONVENE_TEST_PRESENCE=password` makes the key in software instead, of
+grade `password`, for tests no finger is at.
 
 ## Names
 
@@ -86,4 +119,7 @@ chats merge, `into` keeps its own local name, or takes `from`'s where it had non
 words nobody had, receive an image as a path once its blocks are held, and rename a chat, with
 the name kept across a restart and never reaching the other seat. A sealed home waits for its
 passphrase. A seat reads the echo's answers. The naming and the merges are tested in
-`src/names.rs`.
+`src/names.rs`. Joining is `../macos/tests/a_terminal_joins.rs`: the Mac app admits a
+`serve --join`, which then holds the person's card and chat history, speaks as them beside the
+app, and is theirs again after a restart. Touch ID itself is checked by hand:
+`../nvim/tests/verify.sh try join`.

@@ -10,6 +10,9 @@ local subcommands = {
   stop = function()
     require("convene").stop()
   end,
+  join = function()
+    require("convene").join()
+  end,
   chats = function()
     require("convene").chats()
   end,
@@ -41,6 +44,9 @@ local subcommands = {
   withdraw = function()
     require("convene").withdraw()
   end,
+  remove = function()
+    require("convene").remove()
+  end,
   fetch = function()
     require("convene").fetch()
   end,
@@ -67,7 +73,7 @@ vim.api.nvim_create_user_command("Convene", function(opts)
     vim.notify("convene: " .. word .. " is not a subcommand", vim.log.levels.WARN)
     return
   end
-  if word ~= "start" and word ~= "stop" and not require("convene")._state.job then
+  if word ~= "start" and word ~= "stop" and word ~= "join" and not require("convene")._state.job then
     require("convene").start()
   end
   subcommand(rest)

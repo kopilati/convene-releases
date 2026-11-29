@@ -165,19 +165,96 @@ local handlers = {}
 function handlers.ready(event)
   state.ready = true
   state.name = event.name
+  state.grade = event.grade
   vim.api.nvim_exec_autocmds("User", { pattern = "ConveneReady", modeline = false })
 end
 
-function handlers.locked()
+--- Asks for a passphrase where the prompt can be answered; a test sets M.ask instead.
+M.ask = function(prompt)
+  return vim.fn.inputsecret(prompt)
+end
+
+local function unlock_by_passphrase(new)
   vim.schedule(function()
-    local passphrase = vim.fn.inputsecret("convene: this device's passphrase: ")
+    local passphrase
+    if new then
+      passphrase = M.ask("convene: a passphrase for this device: ")
+      if passphrase ~= M.ask("convene: the same again: ") or passphrase == "" then
+        notify("the two were not the same, or empty: again", vim.log.levels.WARN)
+        return unlock_by_passphrase(new)
+      end
+    else
+      passphrase = M.ask("convene: this device's passphrase: ")
+    end
     M.request("unlock", { passphrase = passphrase }, function(reply)
       if not reply.ok then
         notify(reply.error, vim.log.levels.WARN)
-        handlers.locked()
+        unlock_by_passphrase(new)
       end
     end)
   end)
+end
+
+--- A sealed home: Touch ID where it keeps the passphrase, else the passphrase; a device that
+--- joins is sealed first, under one typed twice.
+function handlers.locked(event)
+  if event.touch_id then
+    notify("Touch ID opens this device")
+    M.request("unlock", { touch_id = true }, function(reply)
+      if not reply.ok then
+        notify(reply.error .. ": its passphrase opens it", vim.log.levels.WARN)
+        unlock_by_passphrase(false)
+      end
+    end)
+  else
+    unlock_by_passphrase(event.new)
+  end
+end
+
+--- The admission code of a device that joins: shown, and in the registers, to paste at a
+--- device of the person's (their card, Add a device).
+function handlers.newcomer(event)
+  state.code = event.code
+  vim.fn.setreg('"', event.code)
+  pcall(vim.fn.setreg, "+", event.code)
+  local buf = state.join_buffer
+  if not buf or not vim.api.nvim_buf_is_valid(buf) then
+    buf = vim.api.nvim_create_buf(true, true)
+    state.join_buffer = buf
+    vim.bo[buf].buftype = "nofile"
+    vim.bo[buf].bufhidden = "hide"
+    vim.bo[buf].swapfile = false
+    pcall(vim.api.nvim_buf_set_name, buf, "convene://join")
+    vim.api.nvim_set_current_buf(buf)
+  end
+  set_lines(buf, {
+    "This Neovim joins you as one of your devices.",
+    "",
+    "In Convene on your Mac: click your card, choose Add a device, and paste this code.",
+    "It is in the clipboard already.",
+    "",
+    event.code,
+    "",
+    "Waiting to be admitted. Your chats arrive here once it is done.",
+  })
+  vim.api.nvim_exec_autocmds("User", { pattern = "ConveneNewcomer", modeline = false, data = event })
+end
+
+function handlers.admitted()
+  state.code = nil
+  local buf = state.join_buffer
+  state.join_buffer = nil
+  notify("this Neovim is one of your devices now: your chats arrive in the list")
+  -- The list takes the join buffer's place, so the chats are seen as they arrive.
+  M.chats()
+  if buf and vim.api.nvim_buf_is_valid(buf) then
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end
+  vim.api.nvim_exec_autocmds("User", { pattern = "ConveneAdmitted", modeline = false })
+end
+
+function handlers.me(event)
+  state.name = event.name
 end
 
 function handlers.level(event)
@@ -287,11 +364,14 @@ function M.setup(config)
   M.config = vim.tbl_deep_extend("force", M.config, config or {})
 end
 
-function M.start()
+function M.start(join)
   if state.job then
     return
   end
   local command = { M.binary(), "serve", "--home", vim.fn.expand(M.config.home) }
+  if join then
+    table.insert(command, "--join")
+  end
   if M.config.name then
     vim.list_extend(command, { "--name", M.config.name })
   end
@@ -323,6 +403,19 @@ function M.start()
     return
   end
   state.job = job
+end
+
+--- Starts this Neovim as a new device of the person's, on a Mac with Touch ID: the home must
+--- hold nobody yet. It shows the admission code to paste at the person's other device.
+function M.join()
+  local function go()
+    M.start(true)
+  end
+  if state.job then
+    M.stop(go)
+  else
+    go()
+  end
 end
 
 --- Stops the device; it keeps what it holds. `done` is called once it has exited.
@@ -499,6 +592,20 @@ function M.withdraw(chat)
   if chat then
     M.request("withdraw", { chat = chat })
   end
+end
+
+--- Leaves the chat and forgets it on this device, once the person says so.
+function M.remove(chat)
+  chat = chat_or_say(chat)
+  if not chat then
+    return
+  end
+  if vim.fn.confirm("Leave " .. chat_title(chat) .. " and forget it on this device?", "&Leave\n&Keep", 2) ~= 1 then
+    return
+  end
+  M.request("remove", { chat = chat }, function(reply)
+    notify(reply.ok and "left, and forgotten here" or reply.error, reply.ok and vim.log.levels.INFO or vim.log.levels.WARN)
+  end)
 end
 
 function M.fetch(chat)
