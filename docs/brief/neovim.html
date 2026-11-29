@@ -98,6 +98,31 @@
     </ol>
   </section>
 
+  <section aria-labelledby="same">
+    <h2 id="same">The same card as your Mac app</h2>
+    <p class="sub">On a Mac with Touch ID, Neovim can be one of your devices rather than a person of its own: the same card, the same chats, the app and Neovim both running.</p>
+    <ol class="steps">
+      <li>
+        <div class="step">
+          <h3>Start Neovim as a new device</h3>
+          <p>Run <code class="file">:Convene join</code>. It asks for a passphrase for this device, twice, and then shows a code, already copied. Do this before <code class="file">:Convene meet</code>: a Neovim that is a person of its own already cannot join, so if you tried it first, give <code class="file">setup</code> a new <code class="file">home</code>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Add it in the app</h3>
+          <p>In Convene, click your card, choose <span class="ui">Add a device</span> and paste the code. Neovim says when it is one of your devices, and your chats arrive.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Touch ID from then on</h3>
+          <p>The next time the plugin starts, Touch ID opens it instead of the passphrase. The app lists it among your devices, and can put it out again.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
 
   <section aria-labelledby="try">
     <h2 id="try">Things to try</h2>
