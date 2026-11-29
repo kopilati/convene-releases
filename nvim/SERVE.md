@@ -1,0 +1,89 @@
+# `convene serve`: the terminal floor, spoken to an editor
+
+`convene serve --home DIR [the options of convene chat]` runs the same device as `convene chat`,
+over the same fold of what moved, and speaks it as JSON lines: one JSON object a line on stdin
+and on stdout, each way. Stdout carries nothing else. What is meant for a person, such as a home
+that could not be kept, goes to stderr. The Neovim plugin (`../nvim`) is the first client. An
+Emacs client would read it with `make-process`, a `:filter` and `json-parse-string`. It can't use
+`jsonrpc.el`, which expects `Content-Length` framing.
+
+This is local, on one machine, and nothing of it goes on the wire. What a client shows is
+`rendering.md`'s to say, and an editor is held to it as every floor is.
+
+## Requests and replies
+
+A request is `{"id": …, "op": "…", …}`. The `id` is any JSON value, and the reply names it:
+`{"id": …, "ok": true, …}`, or `{"id": …, "ok": false, "error": "a reason"}`. A line that is not
+JSON is refused with `"id": null`. There is no current chat: each request that is about a chat
+names it.
+
+| op | carries | the reply carries |
+|---|---|---|
+| `chats` | | `chats`: a list of chats, each as the `chat` event below without `"event"` |
+| `read` | `chat` | `lines`: the chat's lines in order, each as the `line` event below |
+| `say` | `chat`, `text` (may hold line breaks) | `line`: the new line's id |
+| `attach` | `chat`, `path` (a .jpg, .png, .webp or .mp4), `text` optionally | `line` |
+| `meet` | `link`, a card link | `display`, `fingerprint`, and `chat`, the chat started |
+| `admit` | `chat`, `link` | `display`, `fingerprint` |
+| `withdraw` | `chat`, `line` optionally (your last that stands where none is named) | `line`. Refused once anyone has it |
+| `fetch` | `chat` | nothing: the group is asked for what this device missed |
+| `rename` | `chat`, `local_name` (empty takes it away) | `local_name` |
+| `card` | | `card`: this person's card link |
+| `route` | | `route`. Refused for a leaf |
+| `level` | `set` optionally: 0, 1 or 2 | the level, as the `level` event |
+| `floor` / `stream` | `set` optionally: 0, 1 or 2 | `floor` / `stream` |
+| `drops` | | `drops`: `{n, tier: own\|offered\|public, by, used, in_use}` each |
+| `drop` | `what`: own, public, off or on; `value`: a route or an entry's `n` | `drops` |
+| `offer` | `on`: true or false | `on` |
+| `quit` | | no reply: the device keeps what it holds, says `stopped`, and exits |
+
+## Events
+
+Said unasked, as `{"event": "…", …}`:
+
+- **`ready`** `{protocol, version, name, leaf}`: the device is up. `protocol` is 1, and it is
+  raised wherever a change would mislead an editor written for the one before.
+- **`locked`**: the home is sealed under a passphrase (D73). Until `{"op": "unlock",
+  "passphrase": "…"}` succeeds, every other request except `quit` is refused. The passphrase
+  comes from the editor's prompt over the pipe, never in a flag another process could read.
+- **`level`** `{level, named, chosen, because, claims}`: the level this device is at, the one
+  chosen, why the first is below the second where it is, and what the level claims, at start
+  and whenever any of that moves. Every floor shows the level (Aegis 9.6; D200).
+- **`chat`** `{chat, people, local_name, arriving, last}`: a chat appeared, or something said
+  of it moved. `people` is the chat's name as `rendering.md` §4 has it: its other members'
+  shown names. `local_name` is the person's own label, or null. `last` is the latest `sent`
+  in it.
+- **`chat-merged`** `{from, into}`: two chats folded into one (D61). The lines told under
+  `from` belong to `into` now and are not said again: an editor `read`s `into`.
+- **`chat-gone`** `{chat}`: the chat is no longer on this device.
+- **`line`** `{chat, id, speaker, mine, standing, reach, sent, answers, parts}`: a line, said
+  first when it is first shown and again, by the same `id`, whenever its standing, its
+  reach, its held attachments or its content move. An editor replaces the line in place and
+  never shows a correction as a new line. `standing` is `said`, `edited`, `withdrawn` or
+  `awaited`: an awaited line is a hole shown in its place and not collapsed into its
+  neighbours. `reach`, for your own lines, is `queued`, `partly` or `received`. `parts` is
+  a list of `{text}`, `{media, path}` (an attachment held, kept at `path`), `{media, size,
+  here: false}` (not here yet), or `{other}` (a kind this floor does not show).
+- **`offers`** `{count}` / **`sitting`** `{count}`: how many of your contacts offer a drop, and
+  how many of their devices sit behind this one.
+- **`stopped`**: the last thing said before the process exits.
+
+## Names
+
+A chat is named by **the lowest lineage id in its fold**, in hex. `rendering.md` §4 orders a
+fold by each lineage's latest `at`, so the first lineage of a fold moves as messages arrive. The
+lowest moves only when two chats fold into one, and then `chat-merged` says so: `into` is the
+lower. Lines are named by their message id, in base58, as everywhere else.
+
+A **local name** is the person's label for a chat. It is kept in the home, under its seal where
+it has one, and it never enters a record, a card link, a posting or the log (`rendering.md` §4).
+A client shows it marked as local, beside the people's names and never instead of them. When two
+chats merge, `into` keeps its own local name, or takes `from`'s where it had none.
+
+## Tested
+
+`tests/serve.rs`: two seats over iroh meet, talk, see a line's reach move to received, withdraw
+words nobody had, receive an image as a path once its blocks are held, and rename a chat, with
+the name kept across a restart and never reaching the other seat. A sealed home waits for its
+passphrase. A seat reads the echo's answers. The naming and the merges are tested in
+`src/names.rs`.

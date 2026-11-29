@@ -18,3 +18,23 @@ Description: Convene, a group chat nobody in the middle can read
  is written is sealed on the device, and only the people in the chat can open
  it. This is the desktop app, a peer on Aegis.
 
+Package: convene-cli
+Version: 0.8.2
+Architecture: amd64
+Maintainer: Rune Funch Søltoft
+Installed-Size: 17216
+Depends: libc6 (>= 2.31)
+Filename: pool/main/convene-cli_0.8.2_amd64.deb
+Size: 4773976
+MD5sum: 7b45510542453005b2e8d53d79388974
+SHA1: 4e0ef2f692090eebd835f4157feda7e15eb012db
+SHA256: 7bcc0fe470b17cf42d4aea424b7bb24740904240d8b06750015955ad786b99fb
+Section: net
+Priority: optional
+Homepage: https://kopilati.github.io/convene-releases/
+Description: Convene in a terminal, and for editors
+ A private group chat with no account and no server that reads anything,
+ in a terminal: convene-cli chat. convene-cli serve speaks the same device
+ to an editor as JSON lines; the Neovim plugin is the nvim/ directory of
+ kopilati/convene-releases.
+
