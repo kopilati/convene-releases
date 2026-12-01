@@ -7,8 +7,8 @@
 # version and publisher asked for, and published as it is.
 #
 # Started by vscode/publish.sh (gh workflow run), or by hand with the version.
-# The Marketplace's policy names: owner kopilati, repository convene-releases, workflow
-# vscode-marketplace.yml, environment marketplace.
+# The Marketplace's policy, on the publisher doryforos, names: owner kopilati, repository
+# convene-releases, workflow vscode-marketplace.yml, environment marketplace.
 name: VS Code Marketplace
 
 on:
@@ -47,7 +47,7 @@ jobs:
             -p "convene-$VERSION.vsix" -p "convene-$VERSION.vsix.sha256"
           sha256sum -c "convene-$VERSION.vsix.sha256"
           unzip -p "convene-$VERSION.vsix" extension/package.json \
-            | jq -e --arg v "$VERSION" '.publisher == "kopilati" and .name == "convene" and .version == $v'
+            | jq -e --arg v "$VERSION" '.publisher == "doryforos" and .name == "convene" and .version == $v'
 
-      - name: Publish kopilati.convene
+      - name: Publish doryforos.convene
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "convene-$VERSION.vsix"
