@@ -49,7 +49,9 @@ require("convene").setup({
 
 The home is the plugin's own by default. A home that `convene chat` also uses works too, but not
 both at once: one home is one device, run by one process at a time. A home sealed under a
-passphrase asks for it when the device starts.
+passphrase asks for it when the device starts, and off a Mac offers to keep it in the OS keychain
+(the Secret Service, through libsecret's `secret-tool`), so that it is not asked again. The
+device keeps it, not the plugin (`SERVE.md`, *The keychain*).
 
 ## Use
 
@@ -68,6 +70,7 @@ passphrase asks for it when the device starts.
 | `:Convene level [0\|1\|2]` | the level this device is at, or set it |
 | `:Convene drops` | the peers this device may sit behind |
 | `:Convene stop` | stop the device. It keeps what it holds |
+| `:Convene forget` | take this device's passphrase out of the keychain |
 | `:Convene join` | make this Neovim a device of yours, beside the Convene app on this Mac (below) |
 
 Your own lines are marked `·` while queued, `∘` once some have them, and `✓` once everyone has

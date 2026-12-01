@@ -63,6 +63,9 @@ local subcommands = {
   drops = function()
     require("convene").drops()
   end,
+  forget = function()
+    require("convene").forget()
+  end,
 }
 
 vim.api.nvim_create_user_command("Convene", function(opts)

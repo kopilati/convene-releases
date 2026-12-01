@@ -19,16 +19,16 @@ Description: Convene, a group chat nobody in the middle can read
  it. This is the desktop app, a peer on Aegis.
 
 Package: convene-cli
-Version: 0.8.3
+Version: 0.9.1
 Architecture: amd64
 Maintainer: Rune Funch Søltoft
-Installed-Size: 17380
+Installed-Size: 17408
 Depends: libc6 (>= 2.31)
-Filename: pool/main/convene-cli_0.8.3_amd64.deb
-Size: 4820252
-MD5sum: 78bc331b1b54cbeb8c64aa0df0aaf132
-SHA1: bb5f961c77d64bc6a6099ad0c959d6c6e5d5e91a
-SHA256: 8f8fba3b11444cb9c1395a8110d87d002a5cb33f70877082cefdb2de5076b171
+Filename: pool/main/convene-cli_0.9.1_amd64.deb
+Size: 4826884
+MD5sum: 2a82367d4457d9996bef3ba7fc817504
+SHA1: a779468fd02e3761f593a52cc5c48f3d0f96fdff
+SHA256: d746dd4980fcd34b201d6d5238a5fdaf9e4d031571db41751da891800fbb260f
 Section: net
 Priority: optional
 Homepage: https://kopilati.github.io/convene-releases/

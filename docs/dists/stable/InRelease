@@ -8,36 +8,36 @@ Codename: stable
 Architectures: amd64 arm64
 Components: main
 Description: Convene, the desktop floor and the terminal client
-Date: Sun, 29 Nov 2026 20:10:10 +0000
+Date: Tue, 01 Dec 2026 10:02:45 +0000
 MD5Sum:
- f550e950cea8ee5dfd465a96dff38aca             1497 main/binary-amd64/Packages
- 0b2bb7a6159941f2b45075ad037e2615              757 main/binary-amd64/Packages.gz
+ 78a8a94a35d7bd632ddcc93a13251f20             1497 main/binary-amd64/Packages
+ bca244bb159645e78215ee33581801c8              767 main/binary-amd64/Packages.gz
  d41d8cd98f00b204e9800998ecf8427e                0 main/binary-arm64/Packages
  4a4dd3598707603b3f76a2378a4504aa               20 main/binary-arm64/Packages.gz
 SHA1:
- 98f330e8d48a14d16b7ff80535f7170093403093             1497 main/binary-amd64/Packages
- c50f8e8c5103955935458677d5ad542e6ae0ddfc              757 main/binary-amd64/Packages.gz
+ 96e2f6bd00c5c90ab6fe9751c74fd5d02a5072b9             1497 main/binary-amd64/Packages
+ d658c3d4b8ab5001b83556e5b8b9d100a3d077d6              767 main/binary-amd64/Packages.gz
  da39a3ee5e6b4b0d3255bfef95601890afd80709                0 main/binary-arm64/Packages
  a0fddd5458378c1bf3c10dd2f5c060d1347741ed               20 main/binary-arm64/Packages.gz
 SHA256:
- 97267fd0aacc01dd1ed35de3e97a836c06a6e1b677e8ccf2c44f4041b695a182             1497 main/binary-amd64/Packages
- a5d9ee61aaa8ac516c4cae49074764668b60b78cf134cb37ab1950b0b14853ea              757 main/binary-amd64/Packages.gz
+ 21b6a6d01feb0f0b59e386a619b6de1a2c8f665c6ccd74469eea1318d307ef76             1497 main/binary-amd64/Packages
+ 0ddbebc560b7847d0cb64db0470a60e88614ed452df9305dfc1dbefe2ae7ca6c              767 main/binary-amd64/Packages.gz
  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855                0 main/binary-arm64/Packages
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec               20 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQJPBAEBCAA5FiEEfIBUJPI0ijhlQ/TRX1S0uQAjY1MFAmsMhqIbFIAAAAAABAAO
-bWFudTIsMi41KzEuMTIsMCwzAAoJEF9UtLkAI2NTDWEP/i3os/ljZ9Wuon82jswD
-cvSejViD1HXRzXCy32gqz1nKdhseQ3l1Qsq9rRVU0pvKeCUjCDqaR74lIGxd909O
-Z0+GYs7onpRy+Cnl1J8tbzfPbAiGAo040hegzLD/OOj54mchBcqLR1LNxJxfHfte
-c+8tZRNObTIP6Bv1TXW/Rl2n0GrYYAuMgTQMRWm4z0TYKhIa+4V02+ckVtFFaKIO
-sz+LQhHpdaujX7uCWnbL107jgC+Z+qxqgARbzb53SG8MFQaG8FxBHIaeUNRripjA
-RRgRG31bmDF7ljeYaX5Dewsu2a3GBU9kW9rzkuMp9J5v5H01ERD9Ei7Tf9eSC2u2
-efyKubitt7g9Ut8ZwK3vmXvLbBBHq9SpR9cOMDxBIIIt70CGNWFsLsbDyImv5y7u
-I35wzmrWj6QEPPd/Oe61WZpAC6mWpxSaDPUFoi2y6Dsk8HgAuijin+Sla5WT4Pjb
-rLrlM0Uoa9RKtyYEVRImv4+GRNI4b8jWHhhjgWRPvFRpJJlYHcSjKr67ZioB5NE+
-ZYXu4aJdhLrK55WeNCxsB6nVTEZy5sojwq8JSwY4UQOnk4WWDh5nI5clHrBwneUu
-NoT2mgCJiMUjhIS0fF/nTi9hPXsqWyk8Ppl3lJ+ir1AI9dbV1DrGCYM2vL7eh/Ep
-wS732p9jyJwvjzP6PAQD9O72
-=mXsO
+iQJPBAEBCAA5FiEEfIBUJPI0ijhlQ/TRX1S0uQAjY1MFAmsOm0UbFIAAAAAABAAO
+bWFudTIsMi41KzEuMTIsMCwzAAoJEF9UtLkAI2NT9TUP/RyAWHhlLGZcTTD1Uq/x
+oKkeJcYEh7gyNugrn7FTcPVDlGdNUFCoHO8bugzrcFry9yN0k0tatXmJk2De399t
+bPMpOIIm3RnbJxXmGkZqnabTbh7Ex2U77irWdcNJ5jrPsxnaLo7zwEB33iCCp5HN
+iK3o5c5WphNP/azedw+AJSk9Ghv59qWj/AOcmRqy+AGMAfSZ1cSi301tAryYmXWg
+oBXbZo0logItrfDWvdcZnIqd/OBa86xuK6UXOWs4WqVePX+khGEWwZpUWJ77O0b7
++BfwjoGvC5d+Rh5nd8FSzx897CK6UBatGWSXnpdTnSiHISpaAnM74c8A1Ded26xW
+tallsba31CvhZ5B9OtHfaIYrP2SqQIFQo2dz10ScNW9RnetvbgXLIknSMIQ2P7qq
+6tkmktSMC8xbdya4y0DY+f39qYQriNFrvDnm+BLQzenML4lISN2uFUbNpn4Kq7gK
+hNiEaBQyvN59poPMv+ilW6iI4rWr6cWFqFLBk7jkHR9YiyM9rsAwHdaudf+tFZMn
+QIuMps1ykGTUrTF3QaBE3PNwFxrR2R1yg4DOTZKD5pbd6NQiXiAQzhuucSIBZstf
+mIdLw+UNPBomh9XTJQVILWnlpr5cpTnC8kuzfKoskHfjF3gdJMiJUzUILT+idlMz
+H0R+GBDvvaQfDfU2PciO1mMC
+=rfdG
 -----END PGP SIGNATURE-----

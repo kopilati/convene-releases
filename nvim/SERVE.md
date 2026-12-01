@@ -40,7 +40,8 @@ names it.
 | `drop` | `what`: own, public, off or on; `value`: a route or an entry's `n` | `drops` |
 | `offer` | `on`: true or false | `on` |
 | `quit` | | no reply: the device keeps what it holds, says `stopped`, and exits |
-| `unlock` | `passphrase`, or `touch_id: true` | only while `locked`: nothing more |
+| `unlock` | `passphrase`, and `keep: true` to keep it in the OS keychain; or `touch_id: true`; or `keychain: true` | only while `locked`. With `keep`: `kept`, and `why` where it was not kept |
+| `forget` | | nothing: the keychain keeps this device's passphrase no more, and the next start asks for it |
 | `code` | | only while it waits to be admitted: `code` |
 
 ## Events
@@ -50,20 +51,22 @@ Said unasked, as `{"event": "…", …}`:
 - **`ready`** `{protocol, version, name, leaf, grade}`: the device is up. `grade` is how it says
   its person is at it: `none` for a person of its own, `biometric` for a device that joined. `protocol` is 1, and it is
   raised wherever a change would mislead an editor written for the one before.
-- **`locked`** `{new, touch_id}`: the home is sealed under a passphrase (D73), or, with `new`, is
-  to be sealed under one (a device that joins). Until `{"op": "unlock", "passphrase": "…"}`
-  succeeds, every other request except `quit` is refused. With `touch_id`, `{"op": "unlock",
-  "touch_id": true}` asks Touch ID for the passphrase instead. The passphrase comes from the
-  editor's prompt over the pipe, never in a flag another process could read.
+- **`locked`** `{new, touch_id, keychain}`: the home is sealed under a passphrase (D73), or, with
+  `new`, is to be sealed under one (a device that joins). Until `{"op": "unlock", "passphrase":
+  "…"}` succeeds, every other request except `quit` is refused. With `touch_id`, `{"op":
+  "unlock", "touch_id": true}` asks Touch ID for the passphrase instead; with `keychain`,
+  `{"op": "unlock", "keychain": true}` takes it from the OS keychain. The passphrase comes from
+  the editor's prompt over the pipe, never in a flag another process could read.
 - **`newcomer`** `{code, grade}`: a device that joins waits to be admitted, and this is its
   admission code, said again whenever where it is reached moves. **`admitted`**: a device of
   the person's admitted it; `ready` follows.
 - **`level`** `{level, named, chosen, because, claims}`: the level this device is at, the one
   chosen, why the first is below the second where it is, and what the level claims, at start
   and whenever any of that moves. Every floor shows the level (Aegis 9.6; D200).
-- **`chat`** `{chat, people, local_name, arriving, last}`: a chat appeared, or something said
-  of it moved. `people` is the chat's name as `rendering.md` §4 has it: its other members'
-  shown names. `local_name` is the person's own label, or null. `last` is the latest `sent`
+- **`chat`** `{chat, people, others, local_name, arriving, last}`: a chat appeared, or something
+  said of it moved. `people` is the chat's name as `rendering.md` §4 has it: its other members'
+  shown names. `others` is how many they are, which `people` cannot say, since a name may hold a
+  comma. `local_name` is the person's own label, or null. `last` is the latest `sent`
   in it.
 - **`chat-merged`** `{from, into}`: two chats folded into one (D61). The lines told under
   `from` belong to `into` now and are not said again: an editor `read`s `into`.
@@ -101,6 +104,20 @@ a person's already. A local name stays with the device it was given on: the app'
 editor's are their own. `CONVENE_TEST_PRESENCE=password` makes the key in software instead, of
 grade `password`, for tests no finger is at.
 
+## The keychain
+
+Off a Mac, a sealed home's passphrase can be kept in the OS keychain, on the person's word: an
+`unlock` that types it with `keep: true`. The device keeps it, not the editor, so every editor
+on one home agrees. On Linux the keychain is the Secret Service, through libsecret's
+`secret-tool`, which is given the passphrase on its stdin. The entry is `service=convene`,
+`home=<the home's directory>`, and a file `keychain` beside the home says the person chose it,
+so a start reads the keychain only then.
+
+The device reads the passphrase back before it says `kept: true`. Where no Secret Service
+answers, or `secret-tool` is not installed, it says `kept: false` and `why`, and keeps nothing.
+The home opens all the same. `forget` takes it out of the keychain again. On a Mac, Touch ID
+keeps the passphrase (*Joining*), and `keep` is refused with that reason.
+
 ## Names
 
 A chat is named by **the lowest lineage id in its fold**, in hex. `rendering.md` §4 orders a
@@ -118,7 +135,9 @@ chats merge, `into` keeps its own local name, or takes `from`'s where it had non
 `tests/serve.rs`: two seats over iroh meet, talk, see a line's reach move to received, withdraw
 words nobody had, receive an image as a path once its blocks are held, and rename a chat, with
 the name kept across a restart and never reaching the other seat. A sealed home waits for its
-passphrase. A seat reads the echo's answers. The naming and the merges are tested in
+passphrase. A seat reads the echo's answers. `tests/keychain.rs`: a sealed home's passphrase
+kept on the person's word, the next start opened by the keychain, and forgotten; and, where no
+Secret Service answers, keeping refused and said to be. The naming and the merges are tested in
 `src/names.rs`. Joining is `../macos/tests/a_terminal_joins.rs`: the Mac app admits a
 `serve --join`, which then holds the person's card and chat history, speaks as them beside the
 app, and is theirs again after a restart. Touch ID itself is checked by hand:

@@ -174,6 +174,11 @@ M.ask = function(prompt)
   return vim.fn.inputsecret(prompt)
 end
 
+--- Whether to keep a typed passphrase in the OS keychain; a test sets M.keep instead.
+M.keep = function()
+  return vim.fn.confirm("convene: keep this passphrase in the keychain, so it is not asked again?", "&Keep it\n&Ask each time", 2) == 1
+end
+
 local function unlock_by_passphrase(new)
   vim.schedule(function()
     local passphrase
@@ -186,10 +191,17 @@ local function unlock_by_passphrase(new)
     else
       passphrase = M.ask("convene: this device's passphrase: ")
     end
-    M.request("unlock", { passphrase = passphrase }, function(reply)
+    -- A device that joins is behind Touch ID, which keeps its passphrase: the keychain is for
+    -- a home that was sealed already, off a Mac.
+    local keep = not new and vim.fn.has("mac") == 0 and M.keep()
+    M.request("unlock", { passphrase = passphrase, keep = keep or nil }, function(reply)
       if not reply.ok then
         notify(reply.error, vim.log.levels.WARN)
         unlock_by_passphrase(new)
+      elseif reply.kept == false then
+        notify("the passphrase is not kept: " .. tostring(reply.why), vim.log.levels.WARN)
+      elseif reply.kept then
+        notify("the passphrase is kept in the keychain; :Convene forget takes it out")
       end
     end)
   end)
@@ -207,7 +219,16 @@ function handlers.locked(event)
       end
     end)
   else
-    unlock_by_passphrase(event.new)
+    if event.keychain then
+      M.request("unlock", { keychain = true }, function(reply)
+        if not reply.ok then
+          notify(reply.error .. ": its passphrase opens it", vim.log.levels.WARN)
+          unlock_by_passphrase(false)
+        end
+      end)
+    else
+      unlock_by_passphrase(event.new)
+    end
   end
 end
 
@@ -650,6 +671,13 @@ function M.set_level(level)
     else
       notify(reply.error, vim.log.levels.WARN)
     end
+  end)
+end
+
+--- Takes the passphrase out of the keychain: the next start asks for it.
+function M.forget()
+  M.request("forget", {}, function(reply)
+    notify(reply.ok and "the keychain keeps this device's passphrase no more" or reply.error, reply.ok and vim.log.levels.INFO or vim.log.levels.WARN)
   end)
 end
 

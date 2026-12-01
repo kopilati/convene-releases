@@ -5,24 +5,24 @@
 class ConveneCli < Formula
   desc "Convene in a terminal, and convene serve for editors such as Neovim"
   homepage "https://github.com/kopilati/convene-releases"
-  version "0.8.3"
+  version "0.9.1"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/kopilati/convene-releases/releases/download/v#{version}/convene-cli-#{version}-macos-arm64.tar.gz"
-      sha256 "ef175b53ef8d0eb5591cff38b07628946d13be16c1eafa3e9490c0836a74b119"
+      sha256 "1f973881a5cd9666b5400d1b68f20c3ecce7bde5c22203148206007254bced95"
     end
     on_intel do
       url "https://github.com/kopilati/convene-releases/releases/download/v#{version}/convene-cli-#{version}-macos-x86_64.tar.gz"
-      sha256 "0ff69fd1792f7f203eabdb1687b355a97cb5bca89d3ffbead57e1b30197301b3"
+      sha256 "03b023c52d7effb4e35b6ebc3e1b8c7694cc4908d1c787c6c1f767ee8a0fb7c0"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/kopilati/convene-releases/releases/download/v#{version}/convene-cli-#{version}-linux-x86_64.tar.gz"
-      sha256 "72eb581682f11ad6306020884a5968ffb5a343d9df46128762ffdb3fc52e2fa1"
+      sha256 "659822334c0bed4fb892ebb9a0243deea3209e6d8a68df024ce46753f44f46c9"
     end
   end
 
