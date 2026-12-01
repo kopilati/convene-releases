@@ -1,0 +1,53 @@
+# marketplace.yml — kept here, run from kopilati/convene-releases as
+# .github/workflows/vscode-marketplace.yml.
+#
+# Publishes to the Visual Studio Marketplace, by trusted publishing (OIDC, no PAT), the .vsix
+# that vscode/publish.sh built, tested and put in the release v<version> on the Mac. Nothing is
+# built here: the .vsix is checked against the .sha256 released beside it and against the
+# version and publisher asked for, and published as it is.
+#
+# Started by vscode/publish.sh (gh workflow run), or by hand with the version.
+# The Marketplace's policy names: owner kopilati, repository convene-releases, workflow
+# vscode-marketplace.yml, environment marketplace.
+name: VS Code Marketplace
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, without the v; its release carries convene-<version>.vsix
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: vscode-marketplace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The .vsix the Mac released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "not a version: $VERSION"; exit 1; }
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" \
+            -p "convene-$VERSION.vsix" -p "convene-$VERSION.vsix.sha256"
+          sha256sum -c "convene-$VERSION.vsix.sha256"
+          unzip -p "convene-$VERSION.vsix" extension/package.json \
+            | jq -e --arg v "$VERSION" '.publisher == "kopilati" and .name == "convene" and .version == $v'
+
+      - name: Publish kopilati.convene
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "convene-$VERSION.vsix"
