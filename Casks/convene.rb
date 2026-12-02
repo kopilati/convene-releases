@@ -7,8 +7,8 @@ cask "convene" do
   # declared after it rendered "macos-.zip" (F633).
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.8.3"
-  sha256 arm: "64113208d6d5f820ad0c86b19df67871a45aaf1f8aac436ebe87600bc920b96e", intel: "dba5780fedb3d79b40a9cb0310483ecea8f220cb39c0b47d08dba956776daaf4"
+  version "0.9.0"
+  sha256 arm: "07593a2395ff7569b47793eeb335c3c9517b388edefa1ccf201af19ad51c1bb8", intel: "4ccc557cbb523f0993fddf98b520603993e8edfcba2d86194f509e7513f54d56"
 
   url "https://github.com/kopilati/convene-releases/releases/download/v#{version}/Convene-#{version}-macos-#{arch}.zip"
   name "Convene"
@@ -17,15 +17,6 @@ cask "convene" do
 
   app "Convene.app"
 
-  # Unless the release was notarised, Gatekeeper refuses the first launch: System Settings >
-  # Privacy & Security > Open Anyway. Homebrew no longer has --no-quarantine (macos/INSTALL.md).
-  caveats do
-    <<~EOS
-      If macOS says it could not verify Convene, click Done, open System Settings >
-      Privacy & Security and click Open Anyway beside Convene, once. Or, for this app alone:
-        xattr -dr com.apple.quarantine /Applications/Convene.app
-    EOS
-  end
 
   zap trash: "~/Library/Application Support/info.nordhavn.convene"
 end
