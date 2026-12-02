@@ -151,3 +151,16 @@ code.file { font: 400 0.88em var(--mono); overflow-wrap: anywhere; }
   .step h3 { line-height: 32px; }
   .dists > li { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The card page (card/): one card, as the QR convene scans and the link to copy. */
+.card-page { gap: 36px; }
+.card-shown { align-items: center; text-align: center; }
+.card-shown h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); overflow-wrap: anywhere; }
+.card-shown .sub { margin-top: -10px; max-width: 28rem; }
+.card-shown .qr { width: min(100%, 340px); padding: 14px; background: #fff; border-radius: 22px;
+                  border: 1px solid var(--hairline); }
+.card-shown .qr svg { display: block; width: 100%; height: auto; }
+.card-shown .cmd { width: 100%; text-align: left; }
+.card-shown .get { align-self: center; }
+.card-shown .get[hidden] { display: none; }
+.card-shown .how { text-align: left; margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; max-width: 34rem; }

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>convene in VS Code</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <div class="brand">
+      <svg viewBox="100 100 824 824" role="img" aria-label="The convene icon">
+        <defs>
+          <linearGradient id="ibg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EAE0"/><stop offset="1" stop-color="#E8DFD2"/></linearGradient>
+          <linearGradient id="imk" gradientUnits="userSpaceOnUse" x1="420" y1="330" x2="700" y2="760"><stop offset="0.35" stop-color="#D4704C"/><stop offset="1" stop-color="#E0A27A"/></linearGradient>
+          <mask id="im" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+            <path d="M660.7 371.5 A192 192 0 1 0 673.3 612.9" fill="none" stroke="#fff" stroke-width="136" stroke-linecap="round"/>
+            <path d="M402.0 700.9 L284.0 718.2 L317.1 616.0 Z" fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ibg)"/>
+        <rect x="114" y="114" width="796" height="796" rx="172" fill="none" stroke="#D4704C" stroke-width="28"/>
+        <rect width="1024" height="1024" fill="url(#imk)" mask="url(#im)"/>
+      </svg>
+      <b><a href="../">convene</a></b>
+      <span class="tag">Test brief · VS Code</span>
+    </div>
+    <h1>Group chat that <em>nobody in the middle</em> can read, <em>in your editor</em>.</h1>
+    <p class="lede">The Convene extension puts your chats in VS Code: a list in the sidebar, each chat in a tab of its own, and how hidden you are in the status bar. It runs the terminal client underneath. This page takes you from nothing to your first hello.</p>
+  </header>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Why bother?</h2>
+    <p class="sub">The questions you were about to ask.</p>
+    <div class="chat">
+      <p class="me">A chat in my editor?</p>
+      <p class="them">If that's where you spend the day, yes. It is the same convene as the app, sealed on your machine the same way. The extension only shows what the device tells it.</p>
+
+      <p class="me">What do I need?</p>
+      <p class="them">VS Code 1.90 or later, or VSCodium or Cursor, and the terminal client <code class="file">convene-cli</code>. Then the extension.</p>
+
+      <p class="me">I work over SSH, in containers. Does my chat end up on the server?</p>
+      <p class="them">No. The extension always runs on your own machine, beside the window, even when the window is connected somewhere else. Your keys stay with you.</p>
+
+      <p class="me">Can I name my chats?</p>
+      <p class="them">Yes, for yourself. A name you give a chat is yours alone: it stays on your machine, and the list always shows the people in it beside it.</p>
+      <span class="reach">Received</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="setup">
+    <h2 id="setup">Getting set up</h2>
+    <p class="sub">Two steps to install, two to talk.</p>
+    <ol class="steps">
+      <li>
+        <div class="step">
+          <h3>Install the terminal client</h3>
+          <p>On a Mac, or on Linux with Homebrew:</p>
+          <div class="cmd"><code id="b1">brew tap kopilati/releases https://github.com/kopilati/convene-releases</code><button type="button" data-copy="b1">Copy</button></div>
+          <div class="cmd"><code id="b2">brew install convene-cli</code><button type="button" data-copy="b2">Copy</button></div>
+          <p class="aside">On Debian or Ubuntu it is <code class="file">sudo apt install convene-cli</code> from convene's apt repository, and the <a href="cli.html">terminal brief</a> says how to add it.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Add the extension</h3>
+          <p>In VS Code, open the Extensions view, search for <span class="ui">Convene</span> (<code>doryforos.convene</code>), and install it. Or from a terminal:</p>
+          <div class="cmd"><code id="x1">code --install-extension doryforos.convene</code><button type="button" data-copy="x1">Copy</button></div>
+          <p class="aside">VSCodium and Cursor find it on Open VSX the same way. It is also a file in the release, <a href="https://github.com/kopilati/convene-releases/releases/download/v0.9.2/convene-0.9.2.vsix">convene-0.9.2.vsix</a>: <code class="file">code --install-extension convene-0.9.2.vsix</code>. vscode.dev in a browser is not supported.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Start your first chat, with me</h3>
+          <p>Click the Convene icon in the activity bar, then <span class="ui">Start a chat</span>, and paste my card link, the one I sent you along with this page. The chat opens in a tab: type, and press <kbd>Enter</kbd> to say hello.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Hand out your card</h3>
+          <p><span class="ui">Convene: Copy Your Card Link</span> in the command palette puts your card link in the clipboard. Send it to another tester, and they can start a chat with you.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="same">
+    <h2 id="same">The same card as your Mac app</h2>
+    <p class="sub">On a Mac with Touch ID, VS Code can be one of your devices rather than a person of its own: the same card, the same chats, the app and VS Code both running.</p>
+    <ol class="steps">
+      <li>
+        <div class="step">
+          <h3>Start VS Code as a new device</h3>
+          <p>Run <span class="ui">Convene: Join Your Convene App</span> from the command palette. It asks for a passphrase for this device, twice, and then puts a code in your clipboard. Do this before you start a chat: if you tried Convene in VS Code first, set <code class="file">convene.home</code> to a new folder in the settings.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Add it in the app</h3>
+          <p>In Convene, click your card, choose <span class="ui">Add a device</span> and paste the code. VS Code says when it is one of your devices, and your chats arrive.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step">
+          <h3>Touch ID from then on</h3>
+          <p>The next time VS Code starts, Touch ID opens the device instead of the passphrase. The app lists it among your devices, and can put it out again.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+
+  <section aria-labelledby="try">
+    <h2 id="try">Things to try</h2>
+    <p class="sub">Type <code class="file">Convene</code> in the command palette for the rest.</p>
+    <ul class="try">
+      <li><b>Name a chat</b><span><span class="ui">Name it</span> at the top of a chat. The name shows as <code class="file">name (local)</code>, beside the people in it.</span></li>
+      <li><b>Send a picture</b><span><span class="ui">+</span> beside the message, and pick an image or a video. Pictures that arrive show in the chat.</span></li>
+      <li><b>Watch your words arrive</b><span>Under your words it says <span class="ui">Queued</span>, then <span class="ui">Received by some</span>, then <span class="ui">Received</span> once everyone has them.</span></li>
+      <li><b>Take one back</b><span>Hover over your words while they still say <span class="ui">Queued</span> and click <span class="ui">take back</span>.</span></li>
+      <li><b>Your level</b><span>The shield in the status bar says how hidden this device is. Click it to choose another.</span></li>
+      <li><b>Make it a group</b><span><span class="ui">Add someone</span> at the top of a chat, and someone's card link.</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="keep">
+    <h2 id="keep">Where it keeps things, and removing it</h2>
+    <dl class="words">
+      <dt>Your seat</dt><dd>In the extension's own folder of VS Code's storage on this machine, <code class="file">globalStorage/doryforos.convene/home</code> under VS Code's user folder (on a Mac, <code class="file">~/Library/Application Support/Code/User</code>; on Linux, <code class="file">~/.config/Code/User</code>), unless you name another folder in <code class="file">convene.home</code>. It is its own card, apart from the app's, the terminal's and Neovim's. One folder is one device, run by one program at a time.</dd>
+      <dt>Removing it</dt><dd>Uninstall the extension from the Extensions view, then <code class="file">brew uninstall convene-cli</code>. Delete the folder above as well and your card and chats in VS Code are gone with it.</dd>
+    </dl>
+  </section>
+
+  <section class="tell" aria-labelledby="tell">
+    <h2 id="tell">What I'd love to hear</h2>
+    <p>Tell me in our convene chat, as it happens. Small things count. A screenshot helps.</p>
+    <ul>
+      <li>Your VS Code (or VSCodium, or Cursor) version, and whether you were connected to a remote.</li>
+      <li>A message that was slow, or never said <span class="ui">Received</span>.</li>
+      <li>A colour that was hard to read in your theme.</li>
+    </ul>
+    <p>If it won't start, send me what the <span class="ui">Convene</span> output says (View, Output, then Convene in the list).</p>
+    <p class="sign">Thank you. Rune</p>
+  </section>
+
+</main>
+<script src="site.js"></script>
+</body>
+</html>
