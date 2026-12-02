@@ -32,6 +32,8 @@ names it.
 | `remove` | `chat` | nothing: you leave the chat, and this device forgets it and does not take it up again (`chat-gone` follows) |
 | `fetch` | `chat` | nothing: the group is asked for what this device missed |
 | `rename` | `chat`, `local_name` (empty takes it away) | `local_name` |
+| `schedule` | `chat`; `records` and `hours` to change it | `records`, `hours`: after how many records of any kind, or how many hours, the chat's key renews by itself; `changed`: true where it changed now, false where the others are asked first, null where nothing was asked (Aegis 10.3; D232) |
+| `handover` | `days` to change it | `days`: how often the person's keys are made new, null until they have a second device; `waits`: whether making them new is due and waits on them; `changed` as for `schedule` (Aegis 5.7; D232) |
 | `card` | | `card`: this person's card link |
 | `route` | | `route`. Refused for a leaf |
 | `level` | `set` optionally: 0, 1 or 2 | the level, as the `level` event |
@@ -39,7 +41,9 @@ names it.
 | `drops` | | `drops`: `{n, tier: own\|offered\|public, by, used, in_use}` each |
 | `drop` | `what`: own, public, off or on; `value`: a route or an entry's `n` | `drops` |
 | `offer` | `on`: true or false | `on` |
-| `quit` | | no reply: the device keeps what it holds, says `stopped`, and exits |
+| `local` | `set` optionally: true or false | `local`, whether the person lets it hear and announce on the local network (kept in the home), and `hears`, whether it does now: at levels 0 and 1, not at 2, and never as a leaf (D206) |
+| `directory` | `set` optionally: true or false | `directory`, whether it publishes to n0's directory from the next start (kept), and `published`, whether it does now; off unless set |
+| `quit` | | no reply: the device writes the ledger entries owed before an absence (Aegis 8.7; D208) and lets them leave, for ten seconds at most, keeps what it holds, says `stopped`, and exits. The end of stdin, SIGINT and SIGTERM do the same; a second SIGINT or SIGTERM ends it at once |
 | `unlock` | `passphrase`, and `keep: true` to keep it in the OS keychain; or `touch_id: true`; or `keychain: true` | only while `locked`. With `keep`: `kept`, and `why` where it was not kept |
 | `forget` | | nothing: the keychain keeps this device's passphrase no more, and the next start asks for it |
 | `code` | | only while it waits to be admitted: `code` |
@@ -60,9 +64,17 @@ Said unasked, as `{"event": "…", …}`:
 - **`newcomer`** `{code, grade}`: a device that joins waits to be admitted, and this is its
   admission code, said again whenever where it is reached moves. **`admitted`**: a device of
   the person's admitted it; `ready` follows.
-- **`level`** `{level, named, chosen, because, claims}`: the level this device is at, the one
-  chosen, why the first is below the second where it is, and what the level claims, at start
-  and whenever any of that moves. Every floor shows the level (Aegis 9.6; D200).
+- **`level`** `{level, named, chosen, because, claims, holders}`: the level this device is at,
+  the one chosen, why the first is below the second where it is, what the level claims, and
+  the device's holders, at start and whenever any of that moves. Every floor shows the level
+  (Aegis 9.6; D200). `claims` is a list: the level's two, then, where they hold, that the device
+  announces itself on the local network (at level 1; D206), that it is published to a
+  directory, and, where `holders` is 0, that nobody holds for it while it is away (D207).
+- **`holders`** `{count}`: how many holders this device counts (Aegis 9.6; D207): the peers in
+  full it has known for at least a day and heard from within ten minutes, and the public peers it
+  ships from when it has heard them. Said at start and whenever the count moves. At 0, what it
+  says is kept only while it is up, and reaches someone only while both are up; it is shown,
+  not refused.
 - **`chat`** `{chat, people, others, local_name, arriving, last}`: a chat appeared, or something
   said of it moved. `people` is the chat's name as `rendering.md` §4 has it: its other members'
   shown names. `others` is how many they are, which `people` cannot say, since a name may hold a
@@ -135,7 +147,14 @@ chats merge, `into` keeps its own local name, or takes `from`'s where it had non
 `tests/serve.rs`: two seats over iroh meet, talk, see a line's reach move to received, withdraw
 words nobody had, receive an image as a path once its blocks are held, and rename a chat, with
 the name kept across a restart and never reaching the other seat. A sealed home waits for its
-passphrase. A seat reads the echo's answers. `tests/keychain.rs`: a sealed home's passphrase
+passphrase. A seat reads the echo's answers. A seat with no public peer says `holders` 0, and its level
+claims that nobody holds for it. `tests/first_peer.rs`: two seats that know nobody meet by a card
+link with no route through the public peer they ship (`CONVENE_PUBLIC_PEERS`), count it as a
+holder, and talk; with `--no-public` it is not greeted. `tests/local_network.rs`: two seats with
+no route and no public peer meet on the loopback multicast group (`CONVENE_LAN_PORT`); `local`
+off is kept across a start, and at level 2 the seat neither hears nor announces. Tests set
+`CONVENE_PUBLIC_PEERS` empty and `CONVENE_LOCAL_NETWORK=off` wherever nothing beyond the machine
+is wanted. `tests/keychain.rs`: a sealed home's passphrase
 kept on the person's word, the next start opened by the keychain, and forgotten; and, where no
 Secret Service answers, keeping refused and said to be. The naming and the merges are tested in
 `src/names.rs`. Joining is `../macos/tests/a_terminal_joins.rs`: the Mac app admits a

@@ -695,7 +695,8 @@ function M.drops()
   end)
 end
 
---- For the statusline: the level this device is at, as every floor shows it (D200).
+--- For the statusline: the level this device is at, as every floor shows it (D200), with its
+--- holders beside it (D207): "no holder" where nobody holds for it while it is away.
 function M.statusline()
   local level = state.level
   if not state.job then
@@ -707,6 +708,9 @@ function M.statusline()
   local shown = "convene " .. level.named:lower()
   if level.chosen ~= level.level then
     shown = shown .. " (chose " .. level.chosen .. ")"
+  end
+  if type(level.holders) == "number" then
+    shown = shown .. (level.holders == 0 and ", no holder" or (", " .. level.holders .. (level.holders == 1 and " holder" or " holders")))
   end
   return shown
 end
