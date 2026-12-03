@@ -2,9 +2,10 @@
 # .github/workflows/vscode-marketplace.yml.
 #
 # Publishes to the Visual Studio Marketplace, by trusted publishing (OIDC, no PAT), the .vsix
-# that vscode/publish.sh built, tested and put in the release v<version> on the Mac. Nothing is
-# built here: the .vsix is checked against the .sha256 released beside it and against the
-# version and publisher asked for, and published as it is.
+# files that vscode/publish.sh built, tested and put in the release v<version> on the Mac: one
+# per platform, carrying the terminal client, and one for every other platform. Nothing is
+# built here: each is checked against the .sha256 released beside it and against the version,
+# publisher and platform asked for, and all are published as they are, in one call.
 #
 # Started by vscode/publish.sh (gh workflow run), or by hand with the version.
 # The Marketplace's policy, on the publisher doryforos, names: owner kopilati, repository
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: The version, without the v; its release carries convene-<version>.vsix
+        description: The version, without the v; its release carries convene-<version>[-<target>].vsix
         required: true
 
 permissions: {}
@@ -38,16 +39,28 @@ jobs:
         with:
           node-version: 22
 
-      - name: The .vsix the Mac released
+      - name: The .vsix files the Mac released
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "not a version: $VERSION"; exit 1; }
-          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" \
-            -p "convene-$VERSION.vsix" -p "convene-$VERSION.vsix.sha256"
-          sha256sum -c "convene-$VERSION.vsix.sha256"
-          unzip -p "convene-$VERSION.vsix" extension/package.json \
-            | jq -e --arg v "$VERSION" '.publisher == "doryforos" and .name == "convene" and .version == $v'
+          for target in "" darwin-arm64 darwin-x64 linux-x64; do
+            name="convene-$VERSION${target:+-$target}.vsix"
+            gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "$name" -p "$name.sha256"
+            sha256sum -c "$name.sha256"
+            unzip -p "$name" extension/package.json \
+              | jq -e --arg v "$VERSION" '.publisher == "doryforos" and .name == "convene" and .version == $v'
+            # A platform's package says its platform, and carries the client; the other carries none.
+            if [ -n "$target" ]; then
+              unzip -p "$name" extension.vsixmanifest | grep -q "TargetPlatform=\"$target\""
+              unzip -l "$name" extension/bin/convene-cli >/dev/null
+            else
+              if unzip -l "$name" extension/bin/convene-cli >/dev/null 2>&1; then echo "$name carries a client"; exit 1; fi
+            fi
+          done
 
       - name: Publish doryforos.convene
-        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "convene-$VERSION.vsix"
+        run: |
+          npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath \
+            "convene-$VERSION.vsix" "convene-$VERSION-darwin-arm64.vsix" \
+            "convene-$VERSION-darwin-x64.vsix" "convene-$VERSION-linux-x64.vsix"
