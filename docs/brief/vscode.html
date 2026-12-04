@@ -29,7 +29,7 @@
       <span class="tag">Test brief · VS Code</span>
     </div>
     <h1>Group chat that <em>nobody in the middle</em> can read, <em>in your editor</em>.</h1>
-    <p class="lede">The Convene extension puts your chats in VS Code: a list in the sidebar, each chat in a tab of its own, and how hidden you are in the status bar. It runs the terminal client underneath. This page takes you from nothing to your first hello.</p>
+    <p class="lede">The Convene extension puts your chats in VS Code: a list in the sidebar, each chat in a tab of its own, and how hidden you are in the status bar. It carries the terminal client and runs it underneath. This page takes you from nothing to your first hello.</p>
   </header>
 
   <section aria-labelledby="why">
@@ -40,7 +40,7 @@
       <p class="them">If that's where you spend the day, yes. It is the same convene as the app, sealed on your machine the same way. The extension only shows what the device tells it.</p>
 
       <p class="me">What do I need?</p>
-      <p class="them">VS Code 1.90 or later, or VSCodium or Cursor, and the terminal client <code class="file">convene-cli</code>. Then the extension.</p>
+      <p class="them">VS Code 1.90 or later, or VSCodium or Cursor, on a Mac or on Linux on x86-64. Then the extension, and nothing else: it carries the terminal client it runs.</p>
 
       <p class="me">I work over SSH, in containers. Does my chat end up on the server?</p>
       <p class="them">No. The extension always runs on your own machine, beside the window, even when the window is connected somewhere else. Your keys stay with you.</p>
@@ -53,23 +53,14 @@
 
   <section aria-labelledby="setup">
     <h2 id="setup">Getting set up</h2>
-    <p class="sub">Two steps to install, two to talk.</p>
+    <p class="sub">One step to install, two to talk.</p>
     <ol class="steps">
-      <li>
-        <div class="step">
-          <h3>Install the terminal client</h3>
-          <p>On a Mac, or on Linux with Homebrew:</p>
-          <div class="cmd"><code id="b1">brew tap kopilati/releases https://github.com/kopilati/convene-releases</code><button type="button" data-copy="b1">Copy</button></div>
-          <div class="cmd"><code id="b2">brew install convene-cli</code><button type="button" data-copy="b2">Copy</button></div>
-          <p class="aside">On Debian or Ubuntu it is <code class="file">sudo apt install convene-cli</code> from convene's apt repository, and the <a href="cli.html">terminal brief</a> says how to add it.</p>
-        </div>
-      </li>
       <li>
         <div class="step">
           <h3>Add the extension</h3>
           <p>In VS Code, open the Extensions view, search for <span class="ui">Convene</span> (<code>doryforos.convene</code>), and install it. Or from a terminal:</p>
           <div class="cmd"><code id="x1">code --install-extension doryforos.convene</code><button type="button" data-copy="x1">Copy</button></div>
-          <p class="aside">VSCodium and Cursor find it on Open VSX the same way. It is also a file in the release, <a href="https://github.com/kopilati/convene-releases/releases/download/v0.9.2/convene-0.9.2.vsix">convene-0.9.2.vsix</a>: <code class="file">code --install-extension convene-0.9.2.vsix</code>. vscode.dev in a browser is not supported.</p>
+          <p class="aside">VSCodium and Cursor find it on Open VSX the same way. VS Code picks the build for your machine, with the terminal client inside: Apple silicon, an Intel Mac, or Linux on x86-64. It is also a file in the release for each, such as <a href="https://github.com/kopilati/convene-releases/releases/download/v0.9.10/convene-0.9.10-darwin-arm64.vsix">convene-0.9.10-darwin-arm64.vsix</a> (or <code class="file">-darwin-x64</code>, <code class="file">-linux-x64</code>): <code class="file">code --install-extension convene-0.9.10-darwin-arm64.vsix</code>. Anywhere else, such as Linux on ARM, the extension carries no client and runs <a href="cli.html"><code class="file">convene-cli</code></a> from your path. vscode.dev in a browser is not supported.</p>
         </div>
       </li>
       <li>
@@ -130,7 +121,7 @@
     <h2 id="keep">Where it keeps things, and removing it</h2>
     <dl class="words">
       <dt>Your seat</dt><dd>In the extension's own folder of VS Code's storage on this machine, <code class="file">globalStorage/doryforos.convene/home</code> under VS Code's user folder (on a Mac, <code class="file">~/Library/Application Support/Code/User</code>; on Linux, <code class="file">~/.config/Code/User</code>), unless you name another folder in <code class="file">convene.home</code>. It is its own card, apart from the app's, the terminal's and Neovim's. One folder is one device, run by one program at a time.</dd>
-      <dt>Removing it</dt><dd>Uninstall the extension from the Extensions view, then <code class="file">brew uninstall convene-cli</code>. Delete the folder above as well and your card and chats in VS Code are gone with it.</dd>
+      <dt>Removing it</dt><dd>Uninstall the extension from the Extensions view; the terminal client goes with it. Delete the folder above as well and your card and chats in VS Code are gone with it.</dd>
     </dl>
   </section>
 

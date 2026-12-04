@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Privacy — convene</title>
+<meta name="description" content="What convene keeps, what leaves your device, and who can see what.">
+<link rel="icon" href="../card/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<link rel="stylesheet" href="../brief/site.css">
+</head>
+<body>
+<!-- Every claim here is one the code makes true; where it changes, this page changes with it.
+     The facts behind each: convene/app/src/swarm.rs (the shipped peer), aegis/drop (what the
+     drop logs: counts), protocols/aegis/aegis.md 9.2 (custody: at least 24 hours, at most 7
+     days), convene/macos/src/update.rs (the update check), convene/site/card (the fragment). -->
+<main class="page">
+
+  <header class="hero">
+    <div class="brand">
+      <a href="../" aria-label="convene">
+      <svg viewBox="100 100 824 824" role="img" aria-label="The convene icon">
+        <defs>
+          <linearGradient id="ibg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EAE0"/><stop offset="1" stop-color="#E8DFD2"/></linearGradient>
+          <linearGradient id="imk" gradientUnits="userSpaceOnUse" x1="420" y1="330" x2="700" y2="760"><stop offset="0.35" stop-color="#D4704C"/><stop offset="1" stop-color="#E0A27A"/></linearGradient>
+          <mask id="im" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+            <path d="M660.7 371.5 A192 192 0 1 0 673.3 612.9" fill="none" stroke="#fff" stroke-width="136" stroke-linecap="round"/>
+            <path d="M402.0 700.9 L284.0 718.2 L317.1 616.0 Z" fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ibg)"/>
+        <rect x="114" y="114" width="796" height="796" rx="172" fill="none" stroke="#D4704C" stroke-width="28"/>
+        <rect width="1024" height="1024" fill="url(#imk)" mask="url(#im)"/>
+      </svg>
+      </a>
+      <b><a href="../">convene</a></b>
+    </div>
+    <h1>Privacy</h1>
+    <p class="lede">convene is a group chat that nobody in the middle can read. This page says what it keeps, what leaves your device, and who can see what. It applies to every convene app: the phone, the Mac, Windows, Linux, the terminal, the editors and the web element.</p>
+    <p class="aside">In effect from 2 December 2026, as of version 0.9.10.</p>
+  </header>
+
+  <section aria-labelledby="short">
+    <h2 id="short">In short</h2>
+    <ul>
+      <li>There is no account. No name, email address or phone number is asked for or sent anywhere.</li>
+      <li>What you say is sealed on your device, end to end, for the people in the chat. No server, including ours, can open it.</li>
+      <li>convene has no analytics, no advertising and no tracking, and sells nothing about you.</li>
+      <li>What does leave your device is what any network sees: that it connects, from which address, and when.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="device">
+    <h2 id="device">What stays on your device</h2>
+    <p>Your keys, your card, your chats and everything said in them, the pictures you are sent, and the names and faces you give people are kept on your device, and nowhere else. Where your device has a keychain or secure hardware to hold a key, or you set a password, they are sealed at rest under it. Names and faces you give people, and what you have seen, are yours alone: they never enter a message, a card or a link.</p>
+    <p>The camera reads a card's code and nothing else, and nothing it sees leaves the device. Face ID or Touch ID, where you turn it on, is checked by the device itself; convene never receives anything of your face or finger.</p>
+  </section>
+
+  <section aria-labelledby="leaves">
+    <h2 id="leaves">What leaves your device, and who sees it</h2>
+    <p><b>Your messages</b> travel sealed, as small cells of a fixed size, through other convene devices and peers, which keep them for those they are for until collected. Every peer on the way sees sealed bytes and nothing it can open: not the words, not who sent them, not who they are for.</p>
+    <p><b>The network around them</b> is what can be seen. A peer you connect to, directly or through a relay, sees your device's network address and when it is connected, as any internet service does. convene's levels decide how much of the rest shows: at its higher levels it sends cover traffic and passes what you say through several peers, so that when you write is not told by when your device sends.</p>
+    <p>The peers and services involved are:</p>
+    <ul>
+      <li><b>Other people's devices</b>, those you chat with, and those near you where you turn the mesh on.</li>
+      <li><b>Our public peer</b> at <code>aegis-drop.fly.dev</code>, which every convene app greets to find the network, and which test builds of the phone sit behind. It is run by us on <a href="https://fly.io/legal/privacy-policy">Fly.io</a>. It keeps sealed cells it cannot open, for at least a day and for up to seven, and then lets them go. It logs counts, such as how many it holds and passes on, and no addresses and nothing of any message. Fly.io, as its host, sees the network traffic to it under its own policy.</li>
+      <li><b>Relays run by n0</b>, the makers of the iroh network library, which pass traffic between devices that cannot reach each other directly. They see addresses and sealed bytes, as described in <a href="https://www.iroh.computer/">their terms</a>.</li>
+      <li><b>Apple's push service</b>, where a phone is woken for something waiting for it: Apple sees the phone's push token and when it is woken, and nothing of what waits.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="nearby">
+    <h2 id="nearby">Nearby: the local network, Bluetooth and Wi-Fi Aware</h2>
+    <p>Where you allow it, convene finds the devices of people you chat with on the same network, and where you turn the mesh on, it carries sealed cells for phones near you over Bluetooth and Wi-Fi Aware. Radio shows that a device is there to anyone in range; that is why the mesh is off until you turn it on, and the app says so where you do. Both are switched off in the app's settings.</p>
+  </section>
+
+  <section aria-labelledby="others">
+    <h2 id="others">Updates, these pages, and test builds</h2>
+    <ul>
+      <li>The Mac, Windows and Linux apps ask GitHub, once in a while, whether there is a newer version. GitHub sees that request and its address, under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. Nothing about you is sent with it.</li>
+      <li>These pages are served by GitHub Pages. A card's page carries the card in the part of its address after <code>#</code>, which your browser keeps to itself: it is not sent to GitHub, nor to an app that fetches a preview of the link.</li>
+      <li>Test builds of the phone come through Apple's TestFlight. What TestFlight collects, such as crash reports and the feedback you choose to send, is Apple's, under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>, and is shared with us as its developer.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="choices">
+    <h2 id="choices">Your choices</h2>
+    <p>You can leave a chat at any time, and remove it from your device. Deleting the app deletes everything it kept on that device. We hold nothing tied to you that could be handed over or deleted on request: there is no account, and the sealed cells our peer keeps for others expire within seven days and cannot be opened by us.</p>
+    <p>convene is not directed at children under 13.</p>
+  </section>
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">Changes and questions</h2>
+    <p>If what convene does with data changes, this page changes with it, and its date above with it. convene is made by Rune Funch Søltoft. Questions about privacy are welcome as an issue in <a href="https://github.com/kopilati/convene-releases/issues">kopilati/convene-releases</a>, as <a href="../support/">Support</a> says.</p>
+  </section>
+
+</main>
+<script src="../brief/site.js"></script>
+</body>
+</html>
