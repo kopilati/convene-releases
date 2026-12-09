@@ -1,15 +1,15 @@
 Package: convene
-Version: 0.9.15
+Version: 0.9.16
 Architecture: amd64
 Maintainer: Rune Funch Søltoft
-Installed-Size: 43012
+Installed-Size: 43104
 Depends: libc6 (>= 2.31)
 Recommends: libxkbcommon0, libegl1, libgl1
-Filename: pool/main/convene_0.9.15_amd64.deb
-Size: 11843004
-MD5sum: b7e25b78977cee8840277c20671b54fa
-SHA1: 678570f8661873a7c84a8fe401526c2cf1f0a461
-SHA256: 6cef8cb810009f13033b8b99675ab188b6b608141b22366d6b1f9bb96e772d49
+Filename: pool/main/convene_0.9.16_amd64.deb
+Size: 11860900
+MD5sum: 535eb6bfd929e8d6c1c5d4bce6bc6af8
+SHA1: 98ba0a3e1bb9b6da4670ca4ac16602853f02ab9d
+SHA256: e9dbc8c4a0b5bec227daa174390fca8a7b5bb393b09598f78f0b92f1185bf47d
 Section: net
 Priority: optional
 Homepage: https://kopilati.github.io/convene-releases/
