@@ -26,7 +26,7 @@ names it.
 | `read` | `chat` | `lines`: the chat's lines in order, each as the `line` event below |
 | `say` | `chat`, `text` (may hold line breaks) | `line`: the new line's id |
 | `attach` | `chat`, `path` (a .jpg, .png, .webp or .mp4), `text` optionally | `line` |
-| `meet` | `link`, a card link | `display`, `fingerprint`, and `chat`, the chat started |
+| `meet` | `link`, a card link of either form (Aegis 5.4, D312) | `display`, `fingerprint`, and `chat`, the chat started; for a pointed link whose card custody has not handed over yet, refused as "on its way", and asked again |
 | `admit` | `chat`, `link` | `display`, `fingerprint` |
 | `withdraw` | `chat`, `line` optionally (your last that stands where none is named) | `line`. Refused once anyone has it |
 | `remove` | `chat` | nothing: you leave the chat, and this device forgets it and does not take it up again (`chat-gone` follows) |
