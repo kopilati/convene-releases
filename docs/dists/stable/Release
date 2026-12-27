@@ -5,19 +5,19 @@ Codename: stable
 Architectures: amd64 arm64
 Components: main
 Description: Convene, the desktop floor and the terminal client
-Date: Sun, 27 Dec 2026 21:46:12 +0000
+Date: Sun, 27 Dec 2026 22:32:01 +0000
 MD5Sum:
- 7c7a810671e1fc312351387764948355             1501 main/binary-amd64/Packages
- 77f6598353d4df3be8e3abbc58c6bfa9              762 main/binary-amd64/Packages.gz
+ 77b24d48eb650460fdca0b279dd31cb0             1501 main/binary-amd64/Packages
+ 567df0f21492e3ccecb5ead179022810              767 main/binary-amd64/Packages.gz
  d41d8cd98f00b204e9800998ecf8427e                0 main/binary-arm64/Packages
  4a4dd3598707603b3f76a2378a4504aa               20 main/binary-arm64/Packages.gz
 SHA1:
- eeaaaedea18899e5bb816ef8361ada4e08b0a5aa             1501 main/binary-amd64/Packages
- 990b533013b35a553511b86ae5f89081e453d0d8              762 main/binary-amd64/Packages.gz
+ ff40fc5a031bd1ad3404bc7d9300252c04110b13             1501 main/binary-amd64/Packages
+ 0499135f160acb297cb1567546b0b761f28966c9              767 main/binary-amd64/Packages.gz
  da39a3ee5e6b4b0d3255bfef95601890afd80709                0 main/binary-arm64/Packages
  a0fddd5458378c1bf3c10dd2f5c060d1347741ed               20 main/binary-arm64/Packages.gz
 SHA256:
- 44115827638d97b63951fe630953f2516113697dbdb50719a37d480d18b926d5             1501 main/binary-amd64/Packages
- 81508418c2db932512310b59f8172849f690ed65b85f030fb260b5b31096a308              762 main/binary-amd64/Packages.gz
+ 7836ed95ac1e291d0d238c5a13491c211cc3f667e2de0e639aa9ebb2b2964a59             1501 main/binary-amd64/Packages
+ 6995ee092ff3daedaf6257bdd3de33390079c35bf40ac24b70c9776cfa4f9bbf              767 main/binary-amd64/Packages.gz
  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855                0 main/binary-arm64/Packages
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec               20 main/binary-arm64/Packages.gz
