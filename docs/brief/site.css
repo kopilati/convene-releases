@@ -38,6 +38,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Hidden is hidden, also where a rule here gives the piece a display. */
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg); color: var(--text);
@@ -162,5 +164,19 @@ code.file { font: 400 0.88em var(--mono); overflow-wrap: anywhere; }
 .card-shown .qr svg { display: block; width: 100%; height: auto; }
 .card-shown .cmd { width: 100%; text-align: left; }
 .card-shown .get { align-self: center; }
-.card-shown .get[hidden] { display: none; }
 .card-shown .how { text-align: left; margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; max-width: 34rem; }
+
+/* The chat on the card page: the web component, which has no look of its own. */
+.card-chat { align-items: center; text-align: center; }
+.card-chat .get { align-self: center; border: 0; cursor: pointer; }
+.card-chat .cmd { width: 100%; text-align: left; }
+.card-chat #chat { width: min(64rem, 100vw - 40px); text-align: left; }
+.card-chat convene-chat {
+  height: min(44rem, 88vh); overflow: hidden; border: 1px solid var(--hairline); border-radius: 22px;
+  --bg-raised: var(--raised); --bg-hover: var(--hairline); --bg-sidebar: var(--sidebar);
+  --text-strong: var(--text); --text-muted: var(--muted); --rule: var(--hairline); --border: var(--hairline);
+  --accent-soft: var(--raised); --accent-strong: var(--accent-ink); --accent-text: var(--accent-ink);
+  --bubble-theirs: var(--theirs); --on-bubble-theirs: var(--on-theirs); --bubble-radius: var(--r-bubble);
+  --radius: var(--r); --font: var(--body); --font-size: 16px;
+}
+.card-chat convene-chat::part(card) { border: 0; }

@@ -12,9 +12,11 @@
   var c = fragment.slice(2).split("&")[0];
 
   var card = bytes64(c);
-  var code = QR.encode(Array.from(new TextEncoder().encode(link)));
   // A card is a CBOR map; anything else after c= is no card.
-  if (!code || !card || card.length === 0 || card[0] >> 5 !== 5) { none.hidden = false; return; }
+  if (!card || card.length === 0 || card[0] >> 5 !== 5) { none.hidden = false; return; }
+  // Since D237 a full link is near what a code holds, and a link with hints past it: the page
+  // then shows the link to copy and open, without a code (D312; the app shows a short one).
+  var code = QR.encode(Array.from(new TextEncoder().encode(link)));
 
   var name = display(card);
   if (name) {
@@ -22,10 +24,15 @@
     document.getElementById("claim").hidden = false;
     document.title = name + " on convene";
   }
-  var svg = QR.svg(code, name ? "The card of " + name + ", as a QR code" : "A card, as a QR code");
-  document.getElementById("qr").innerHTML = svg;
   document.getElementById("card").textContent = link;
-  document.getElementById("save").href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  if (code) {
+    var svg = QR.svg(code, name ? "The card of " + name + ", as a QR code" : "A card, as a QR code");
+    document.getElementById("qr").innerHTML = svg;
+    document.getElementById("save").href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  } else {
+    document.getElementById("qr").hidden = true;
+    document.getElementById("save").hidden = true;
+  }
   // The phone's convene opens aegis:// links (D141); the Mac's names no scheme, so a computer
   // is told to copy and paste instead.
   if (matchMedia("(pointer: coarse)").matches) {
