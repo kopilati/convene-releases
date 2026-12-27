@@ -28,6 +28,10 @@ names it.
 | `attach` | `chat`, `path` (a .jpg, .png, .webp or .mp4), `text` optionally | `line` |
 | `meet` | `link`, a card link of either form (Aegis 5.4, D312) | `display`, `fingerprint`, and `chat`, the chat started; for a pointed link whose card custody has not handed over yet, refused as "on its way", and asked again |
 | `admit` | `chat`, `link` | `display`, `fingerprint` |
+| `meet` / `admit` | `contact` in place of `link`: an id `contacts` gave | the same, with no link needed |
+| `contacts` | `text` optionally: the start of a word of the name | `contacts`: a list of `{contact, name, display, fingerprint}`, those the person has added (Aegis 5.11; D339); `met`: a list of `{contact, display, fingerprint}`, those they share a chat with and have not added. `name` is what the person calls them and `display` what they call themselves |
+| `call` | `contact`, `name` | `name`. The person's own devices are told and nobody else; one of `met` is added by it |
+| `take-out` | `contact` | nothing: they are no contact. The chats with them stay |
 | `withdraw` | `chat`, `line` optionally (your last that stands where none is named) | `line`. Refused once anyone has it |
 | `remove` | `chat` | nothing: you leave the chat, and this device forgets it and does not take it up again (`chat-gone` follows) |
 | `fetch` | `chat` | nothing: the group is asked for what this device missed |
@@ -37,6 +41,22 @@ names it.
 | `card` | | `card`: this person's card link |
 | `route` | | `route`. Refused for a leaf |
 | `level` | `set` optionally: 0, 1 or 2 | the level, as the `level` event |
+| `ways-back` | | the `ways-back` event's fields |
+| `trust` | `contacts`: three to nine ids that `contacts` gave | nothing: each is asked to hold a share, in place of whoever was asked before while the way back is not kept |
+| `entry` | | `entry`: the text for the person's password app, and `words` to show with it. It is half of what brings them back: show it to nobody but the person, and write it nowhere |
+| `entry-saved` | `entry`: what the password app gave back | nothing. Refused where it is not the entry |
+| `settle` | | nothing: those who hold a share are enough. Refused where they are no majority, or the entry was not given back |
+| `answer-trust` | `key`, `yes`: true or false | nothing |
+| `open-call` | `key`, `passphrase`: what whoever comes back said, by voice | `words`, for the person to read. It takes a moment, by design |
+| `let-go` | `key` | nothing: the person's share goes. Refused where the call was not opened |
+| `not-them` | `key` | `words`: every call for that one is dropped from now on |
+| `warnings-read` | | nothing: the warnings there are are put away |
+| `ask-for-chats` | `link` | nothing: its holder is asked for the chats the two share, for a person who came back; for a pointed link refused as `meet` is |
+| `devices` | | `devices`: `{id, name}` of each other device of the person's that this one may put out, and `words` to show with them: what renewing the identity is for (Aegis 5.8; D345) |
+| `renew` | `devices`: ids that `devices` gave; `entry`: what the person's password app holds | nothing: whoever is known here to hold a share is asked to ring, and `renewal` in `ways-back` says how far it is. Nothing moves before the new way back is kept, or given up |
+| `renew-help` | `link` | nothing: its holder is asked to ring too, and names the others; refused as `ask-for-chats` is |
+| `renew-now` | | nothing: the renewal is put in force without a way back. Refused until enough let their share go. Ask the person first |
+| `renew-stop` | | nothing: the renewal is dropped, and the entry is as it was. Refused once enough let their share go |
 | `floor` / `stream` | `set` optionally: 0, 1 or 2 | `floor` / `stream` |
 | `drops` | | `drops`: `{n, tier: own\|offered\|public, by, used, in_use}` each |
 | `drop` | `what`: own, public, off or on; `value`: a route or an entry's `n` | `drops` |
@@ -47,6 +67,7 @@ names it.
 | `unlock` | `passphrase`, and `keep: true` to keep it in the OS keychain; or `touch_id: true`; or `keychain: true` | only while `locked`. With `keep`: `kept`, and `why` where it was not kept |
 | `forget` | | nothing: the keychain keeps this device's passphrase no more, and the next start asks for it |
 | `code` | | only while it waits to be admitted: `code` |
+| `number` | `number`: the six digits | only while it waits and `number-asked` was said: nothing. A wrong one is asked for again (Aegis 5.9; D337) |
 
 ## Events
 
@@ -64,6 +85,9 @@ Said unasked, as `{"event": "…", …}`:
 - **`newcomer`** `{code, grade}`: a device that joins waits to be admitted, and this is its
   admission code, said again whenever where it is reached moves. **`admitted`**: a device of
   the person's admitted it; `ready` follows.
+- **`number-asked`**: the device that would admit it is a browser, where the person's seat began,
+  and shows a number of six digits: the person types it here (`number`). Said again for the next
+  number where one was wrong (Aegis 5.9; D337).
 - **`level`** `{level, named, chosen, because, claims, holders}`: the level this device is at,
   the one chosen, why the first is below the second where it is, what the level claims, and
   the device's holders, at start and whenever any of that moves. Every floor shows the level
@@ -77,7 +101,7 @@ Said unasked, as `{"event": "…", …}`:
   not refused.
 - **`chat`** `{chat, people, others, local_name, arriving, last}`: a chat appeared, or something
   said of it moved. `people` is the chat's name as `rendering.md` §4 has it: its other members'
-  shown names. `others` is how many they are, which `people` cannot say, since a name may hold a
+  shown names, or what the person calls those who are contacts. `others` is how many they are, which `people` cannot say, since a name may hold a
   comma. `local_name` is the person's own label, or null. `last` is the latest `sent`
   in it.
 - **`chat-merged`** `{from, into}`: two chats folded into one (D61). The lines told under
@@ -85,12 +109,30 @@ Said unasked, as `{"event": "…", …}`:
 - **`chat-gone`** `{chat}`: the chat is no longer on this device.
 - **`line`** `{chat, id, speaker, mine, standing, reach, sent, answers, parts}`: a line, said
   first when it is first shown and again, by the same `id`, whenever its standing, its
-  reach, its held attachments or its content move. An editor replaces the line in place and
+  reach, its held attachments, its content or its speaker's name move. An editor replaces the line in place and
   never shows a correction as a new line. `standing` is `said`, `edited`, `withdrawn` or
   `awaited`: an awaited line is a hole shown in its place and not collapsed into its
   neighbours. `reach`, for your own lines, is `queued`, `partly` or `received`. `parts` is
   a list of `{text}`, `{media, path}` (an attachment held, kept at `path`), `{media, size,
   here: false}` (not here yet), or `{other}` (a kind this floor does not show).
+- **`contacts`** `{contacts}`: the person's contacts, where any of them moved, on this device or
+  another of theirs; the list as the `contacts` request has it. Two may have one `name`: a client
+  shows `display` or `fingerprint` beside it then.
+- **`ways-back`** `{stands, words, entry_saved, may_settle, trusted, offered, came_back,
+  asks_for_chats, renewal, waits}`: what brings the person back if every device is gone (Aegis 5.10; D338),
+  at start and whenever any of it moves. `stands` is `none`, `unkept`, `asked` or `kept`, and
+  `words` says it to the person. `trusted` is a list of `{id, name, holds}`. `offered` is true where
+  the person chats with three people and keeps nothing: a client offers it once. `came_back` is
+  what to say to a person who came back here lately, or null. `waits` is a list of `{key, kind,
+  name, title, words, last_said}`, shown one at a time, the first first, with their `words` as they
+  are: they are what keeps somebody from being fooled. `kind` is `trust`, a yes or a no; `call`,
+  which takes a passphrase the person was told by voice; and `superseded` and `warned`, which are
+  read. `renewal` is null, or `{out, gathering, words, to_say, entry_saved, may_settle}` while the
+  person renews their identity to put out the devices named in `out`. `to_say` is a list of `{name,
+  passphrase, answered}`, for the person to say to each who rings and to nobody else. Once
+  `gathering` is false, `entry`, `entry-saved` and `settle` are of the renewal's new entry. It is null
+  again when it is in force. A device on which somebody comes back is `convene come-back`'s; `serve` opens its home
+  afterwards.
 - **`offers`** `{count}` / **`sitting`** `{count}`: how many of your contacts offer a drop, and
   how many of their devices sit behind this one.
 - **`me`** `{name}`: the person's name, where it moved: a device that joined learns it with the
@@ -141,6 +183,10 @@ A **local name** is the person's label for a chat. It is kept in the home, under
 it has one, and it never enters a record, a card link, a posting or the log (`rendering.md` §4).
 A client shows it marked as local, beside the people's names and never instead of them. When two
 chats merge, `into` keeps its own local name, or takes `from`'s where it had none.
+
+What the person calls a contact is another matter: it is the same on all of their devices, and is
+shown in place of the name on the card. Nobody else is told it, so a client puts it in nothing
+that leaves the person's devices.
 
 ## Tested
 
