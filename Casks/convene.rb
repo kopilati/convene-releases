@@ -7,8 +7,8 @@ cask "convene" do
   # declared after it rendered "macos-.zip" (F633).
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.9.20"
-  sha256 arm: "38e319b3fb4443901f373597d764e7733ed09a24d2801ca170eb0466262b0739", intel: "6e7b890770619344c400bdcd43da9570214250f969c7e88a7aa25be3caec2a6a"
+  version "0.9.21"
+  sha256 arm: "5c02f066bcfa1fff2ef7c9afeeb07badd2653cd8579380fb7fadbcda197f7ca9", intel: "664069e342cbd95ffbaacd183c9603b0ebbba57ec0c54cf0eb1781b4479047eb"
 
   url "https://github.com/kopilati/convene-releases/releases/download/v#{version}/Convene-#{version}-macos-#{arch}.zip"
   name "Convene"
